@@ -1,0 +1,239 @@
+{
+  "schema": 1,
+  "timestamp": "2026-12-09T18:47:33",
+  "tool": "hwdiag",
+  "mode": "quick",
+  "system": {
+    "manufacturer": "HP",
+    "product": "HP EliteBook 840 14 inch G9 Notebook PC",
+    "version": "SBKPFV3",
+    "serial": "XXXXXXXXXX",
+    "uuid": "00000000-0000-0000-0000-000000000000",
+    "sku": "6B4Y3AV",
+    "chassis_type": "10",
+    "board": {
+      "vendor": "HP",
+      "name": "8ABB",
+      "serial": "XXXXXXXXXX"
+    },
+    "bios": {
+      "vendor": "HP",
+      "version": "U71 Ver. 01.19.00",
+      "date": "06/12/2026"
+    },
+    "boot_mode": "UEFI"
+  },
+  "device_id": "XXXXXXXXXX",
+  "cpu": {
+    "model": "12th Gen Intel(R) Core(TM) i7-1255U",
+    "cores": "10",
+    "threads": "12",
+    "max_mhz": null,
+    "virtualization": null,
+    "status": "OK",
+    "stress_test": {
+      "seconds": 15,
+      "passed": true,
+      "output_tail": [
+        "stress-ng: info:  [3943] passed: 12: cpu (12)",
+        "stress-ng: info:  [3943] failed: 0",
+        "stress-ng: info:  [3943] metrics untrustworthy: 0",
+        "stress-ng: info:  [3943] successful run completed in 15.01 secs"
+      ]
+    }
+  },
+  "memory": {
+    "total_gb": 15.3,
+    "modules": [
+      {
+        "slot": "Bottom-Slot 1(left)",
+        "size": "16 GiB",
+        "type": "DDR5",
+        "speed": "4800 MT/s",
+        "manufacturer": "Hynix/Hyundai",
+        "part_number": null,
+        "serial": "XXXXXXXX"
+      },
+      {
+        "slot": "Bottom-Slot 2(right)",
+        "empty": true
+      }
+    ],
+    "status": "OK",
+    "memtest": {
+      "tested_mb": 256,
+      "passed": true,
+      "completed": true,
+      "seconds": 46
+    }
+  },
+  "storage": {
+    "disks": [
+      {
+        "device": "/dev/nvme0n1",
+        "size_gb": 512.1,
+        "model": "SK hynix BC711 HFM512GD3JX013N",
+        "removable": false,
+        "rotational": false,
+        "status": "OK",
+        "serial": "XXXXXXXXXX",
+        "firmware": "HPS1",
+        "interface": "NVMe",
+        "smart_passed": true,
+        "power_on_hours": 15976,
+        "temperature_c": 30,
+        "percentage_used": 1,
+        "health_pct": 99,
+        "media_errors": 0,
+        "unsafe_shutdowns": 73,
+        "data_written_tb": 43.06
+      }
+    ],
+    "internal_disk_present": true,
+    "status": "OK"
+  },
+  "battery": {
+    "batteries": [
+      {
+        "name": "BAT0",
+        "manufacturer": "Hewlett-Packard",
+        "model": "Primary",
+        "serial": "XXXXX",
+        "technology": "Li-ion",
+        "status": "Discharging",
+        "capacity_pct": "63",
+        "cycle_count": "366",
+        "health_pct": 59.2,
+        "full_wh": 30.37,
+        "design_wh": 51.31,
+        "grade": "FAIL"
+      }
+    ],
+    "ac_connected": false,
+    "status": "FAIL"
+  },
+  "display": {
+    "panels": [
+      {
+        "connector": "card1-DP-4",
+        "status": "disconnected",
+        "edid_present": false
+      },
+      {
+        "connector": "card1-HDMI-A-1",
+        "status": "disconnected",
+        "edid_present": false
+      },
+      {
+        "connector": "card1-DP-2",
+        "status": "disconnected",
+        "edid_present": false
+      },
+      {
+        "connector": "card1-eDP-1",
+        "status": "connected",
+        "edid_present": true,
+        "vendor": "CMN",
+        "product_code": "0x1433",
+        "year": 2021,
+        "native_resolution": "1920x1200"
+      },
+      {
+        "connector": "card1-DP-3",
+        "status": "disconnected",
+        "edid_present": false
+      },
+      {
+        "connector": "card1-DP-1",
+        "status": "disconnected",
+        "edid_present": false
+      }
+    ],
+    "status": "OK"
+  },
+  "devices": {
+    "gpu": {
+      "devices": [
+        "Intel Corporation Alder Lake-UP3 GT2 [UHD Graphics] (rev 0c)"
+      ],
+      "status": "OK"
+    },
+    "network": {
+      "interfaces": [
+        {
+          "iface": "wlan0",
+          "mac": "xx:xx:xx:xx:xx:xx",
+          "type": "wifi",
+          "driver": "iwlwifi",
+          "link": "down"
+        }
+      ],
+      "wifi": true,
+      "ethernet": false,
+      "status": "OK"
+    },
+    "bluetooth": {
+      "adapters": [
+        "hci0"
+      ],
+      "status": "OK"
+    },
+    "webcam": {
+      "devices": [
+        "HP 5MP Camera: HP 5MP Camera"
+      ],
+      "status": "OK"
+    },
+    "audio": {
+      "controllers": [
+        "Intel Corporation Alder Lake PCH-P High Definition Audio Controller (rev 01)"
+      ],
+      "alsa_cards": [],
+      "status": "CHECK",
+      "note": "controller detected, driver/firmware not loaded in live env"
+    },
+    "input": {
+      "keyboards": [
+        "AT Translated Set 2 keyboard"
+      ],
+      "touchpads": [
+        "SYNA30D9:00 06CB:CEA4 Touchpad"
+      ],
+      "status": "OK"
+    },
+    "usb_devices": [
+      "Linux 7.3.7-1-lts xhci-hcd xHCI Host Controller",
+      "Linux 7.3.7-1-lts xhci-hcd xHCI Host Controller",
+      "Linux 7.3.7-1-lts xhci-hcd xHCI Host Controller",
+      "Quanta HP 5MP Camera",
+      " ",
+      "Linux 7.3.7-1-lts xhci-hcd xHCI Host Controller",
+      "Kingston DataTraveler 3.0"
+    ]
+  },
+  "sensors": {
+    "temperatures_c": {
+      "SEN2_thermal_zone2": 42.05,
+      "INT3400 Thermal_thermal_zone0": 20.0,
+      "TCPU_thermal_zone14": 55.05,
+      "acpitz_thermal_zone9": 36.0,
+      "acpitz_thermal_zone12": 30.0,
+      "acpitz_thermal_zone7": 42.0,
+      "acpitz_thermal_zone10": 35.0,
+      "acpitz_thermal_zone5": 25.0,
+      "SEN6_thermal_zone3": 35.05,
+      "SEN1_thermal_zone1": 36.05,
+      "TCPU_PCI_thermal_zone15": 55.0,
+      "acpitz_thermal_zone13": 0.0,
+      "acpitz_thermal_zone8": 30.0,
+      "acpitz_thermal_zone11": 0.0,
+      "acpitz_thermal_zone6": 36.0,
+      "acpitz_thermal_zone4": 64.0
+    },
+    "fans_rpm": {},
+    "max_temp_c": 64.0,
+    "status": "OK"
+  },
+  "overall": "FAIL",
+  "duration_s": 63
+}

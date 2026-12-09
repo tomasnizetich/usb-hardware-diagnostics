@@ -15,6 +15,7 @@ an encrypted disk, or no disk at all. Nothing on the machine is modified.
  │   - hwdiag.py (the diagnostic)     │       report.html      │
  │   - test tools (offline)           │       report.json      │
  │                                    │       raw logs         │
+ │                                    │   logs/ (screen logs)  │
  │                                    │   hwdiag.conf          │
  └─────────────────────────────────────────────────────────────┘
 ```
@@ -38,6 +39,9 @@ an encrypted disk, or no disk at all. Nothing on the machine is modified.
 
 Every component gets a status (`OK`, `WARN`, `CHECK`, `MISSING`, `FAIL`) and the machine gets an overall verdict:
 **PASS**, **REVIEW** or **FAIL**.
+
+**Example:** a real (anonymized) run on an HP EliteBook 840 G9 → [report.json](examples/report.json) · [report.html](examples/report.html)
+(verdict FAIL because the battery is at 59% health; everything else OK).
 
 Each run produces `report.json` (machine-readable, for a database or inventory system),
 `report.html` (human-readable), and raw `lshw`, `dmidecode`, `lspci`, `lsusb` and `dmesg` output.
