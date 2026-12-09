@@ -11,8 +11,12 @@ if grep -q '^SERVER_URL=' /mnt/data/hwdiag.conf 2>/dev/null; then
   for i in $(ls /sys/class/net | grep -v lo); do ip link set $i up; udhcpc -i $i -n -q -t 5 >/dev/null 2>&1 & done; wait
 fi
 MODE=""; grep -q hwquick /proc/cmdline && MODE=--quick
-HWDIAG_OUT=/mnt/data/reports HWDIAG_CONF=/mnt/data/hwdiag.conf python3 "$BOOT/hwdiag/hwdiag.py" $MODE && OK=1
+mkdir -p /mnt/data/logs
+LOG=/mnt/data/logs/run_$(date +%Y%m%d-%H%M%S).log
+# Keep a copy of everything shown on screen on the USB, even if the run fails.
+HWDIAG_OUT=/mnt/data/reports HWDIAG_CONF=/mnt/data/hwdiag.conf python3 -u "$BOOT/hwdiag/hwdiag.py" $MODE 2>&1 | tee "$LOG"
+[ -n "$(ls -A /mnt/data/reports 2>/dev/null)" ] && grep -q "Report:" "$LOG" && OK=1
 sync; umount /mnt/data
-echo; [ -n "$OK" ] && echo "Done. Report saved to the HWDATA partition." || echo "ERROR: diagnostics failed (see above)."
+echo; [ -n "$OK" ] && echo "Done. Report saved to the HWDATA partition." || echo "ERROR: diagnostics failed. Screen log saved to HWDATA/logs/."
 echo "Press Enter to power off | type 'shell' + Enter for a console"
 read a; [ "$a" = shell ] && exit 0; poweroff

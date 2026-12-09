@@ -260,15 +260,15 @@ def sensors_info():
 
 
 # ---------------------------------------------------------------- report
-COLORS = {"OK": "#1a7f37", "WARN": "#9a6700", "CHECK": "#9a6700", "UNKNOWN": "#6e7781", "MISSING": "#cf222e", "FAIL": "#cf222e"}
+COLORS = {"ERROR": "#8250df", "OK": "#1a7f37", "WARN": "#9a6700", "CHECK": "#9a6700", "UNKNOWN": "#6e7781", "MISSING": "#cf222e", "FAIL": "#cf222e"}
 
 
 def overall(r):
-    st = [r["cpu"]["status"], r["memory"]["status"], r["storage"]["status"], r["battery"]["status"],
-          r["display"]["status"]] + [r["devices"][k]["status"] for k in ("gpu", "network", "bluetooth", "webcam", "audio", "input")]
+    st = [r[k].get("status") for k in ("cpu", "memory", "storage", "battery", "display", "sensors")]
+    st += [v.get("status") for v in r["devices"].values() if isinstance(v, dict)] + [r["devices"].get("status")]
     if "FAIL" in st:
         return "FAIL"
-    if any(s in st for s in ("WARN", "MISSING", "CHECK")):
+    if any(s in st for s in ("WARN", "MISSING", "CHECK", "ERROR")):
         return "REVIEW"
     return "PASS"
 
@@ -288,17 +288,17 @@ def to_html(r):
                 ("Memory", r["memory"]["status"], {k: v for k, v in r["memory"].items() if k != "modules"})]
     for m in r["memory"]["modules"]:
         sections.append((f"RAM · {m.get('slot')}", None, m))
-    sections.append(("Storage", r["storage"]["status"], {"internal_disk_present": r["storage"]["internal_disk_present"]}))
+    sections.append(("Storage", r["storage"]["status"], {k: v for k, v in r["storage"].items() if k != "disks"}))
     for d in r["storage"]["disks"]:
         sections.append((f"Disk · {d['device']}", d["status"], d))
-    sections.append(("Battery", r["battery"]["status"], {"ac_connected": r["battery"]["ac_connected"]}))
+    sections.append(("Battery", r["battery"]["status"], {k: v for k, v in r["battery"].items() if k != "batteries"}))
     for b in r["battery"]["batteries"]:
         sections.append((f"Battery · {b['name']}", b["grade"], b))
-    sections.append(("Display", r["display"]["status"], {"panels": r["display"]["panels"]}))
+    sections.append(("Display", r["display"]["status"], r["display"]))
     for k, v in r["devices"].items():
         sections.append((k.replace("_", " ").title(), v.get("status") if isinstance(v, dict) else None,
                          v if isinstance(v, dict) else {"devices": v}))
-    sections.append(("Sensors", r["sensors"]["status"], r["sensors"]))
+    sections.append(("Sensors", r["sensors"].get("status"), r["sensors"]))
     body = "".join(f"<section><h2>{html.escape(t)} {badge(st) if st else ''}</h2>{kv(d)}</section>" for t, st, d in sections)
     return f"""<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Report {html.escape(str(s['serial']))}</title>
 <style>body{{font:14px system-ui,sans-serif;max-width:960px;margin:2em auto;color:#1f2328}}h1{{margin:0}}
@@ -310,22 +310,42 @@ td,th{{padding:3px 6px;border-top:1px solid #eaeef2;word-break:break-word}}.b{{c
 {body}</html>"""
 
 
+EMPTY = {"system": {"manufacturer": None, "product": None, "serial": None, "uuid": None},
+         "memory": {"modules": []}, "storage": {"disks": [], "internal_disk_present": None},
+         "battery": {"batteries": [], "ac_connected": None}, "display": {"panels": []},
+         "devices": {k: {"status": "ERROR"} for k in ("gpu", "network", "bluetooth", "webcam", "audio", "input")}}
+
+
+def safe(name, fn):
+    """Run one collector; a bug or odd hardware in one section must never lose the whole report."""
+    try:
+        return fn()
+    except Exception as e:
+        import traceback
+        tb = traceback.format_exc()
+        log(f"ERROR in {name}: {e!r} (continuing; details saved in report)")
+        print(tb, flush=True)
+        res = dict(EMPTY.get(name, {}))
+        res.update({"status": "ERROR", "error": repr(e), "traceback": tb})
+        return res
+
+
 def main():
     if os.geteuid() != 0:
         sys.exit("Must run as root: sudo python3 hwdiag.py")
     t0 = time.time()
     log("Collecting hardware information...")
     r = {"schema": 1, "timestamp": datetime.datetime.now().isoformat(timespec="seconds"),
-         "tool": "hwdiag", "mode": "quick" if QUICK else "full", "system": system_info()}
+         "tool": "hwdiag", "mode": "quick" if QUICK else "full", "system": safe("system", system_info)}
     r["device_id"] = re.sub(r"[^A-Za-z0-9_-]", "", (r["system"]["serial"] or r["system"]["uuid"] or socket.gethostname()))[:40] or "unknown"
-    r["cpu"] = cpu_info()
-    r["memory"] = memory_info()
+    r["cpu"] = safe("cpu", cpu_info)
+    r["memory"] = safe("memory", memory_info)
     log("Disks / SMART...")
-    r["storage"] = storage_info()
-    r["battery"] = battery_info()
-    r["display"] = display_info()
-    r["devices"] = pci_usb()
-    r["sensors"] = sensors_info()
+    r["storage"] = safe("storage", storage_info)
+    r["battery"] = safe("battery", battery_info)
+    r["display"] = safe("display", display_info)
+    r["devices"] = safe("devices", pci_usb)
+    r["sensors"] = safe("sensors", sensors_info)
     r["overall"] = overall(r)
     r["duration_s"] = round(time.time() - t0)
 
@@ -333,8 +353,11 @@ def main():
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "report.json"), "w") as f:
         json.dump(r, f, indent=2, ensure_ascii=False)
-    with open(os.path.join(out, "report.html"), "w") as f:
-        f.write(to_html(r))
+    try:
+        with open(os.path.join(out, "report.html"), "w") as f:
+            f.write(to_html(r))
+    except Exception as e:
+        log(f"ERROR writing HTML ({e!r}); report.json is complete")
     for name, cmd in [("lshw.txt", "lshw"), ("dmidecode.txt", "dmidecode"), ("lspci.txt", "lspci -nnk"),
                       ("lsusb.txt", "lsusb -v"), ("dmesg.txt", "dmesg")]:
         with open(os.path.join(out, name), "w") as f:
