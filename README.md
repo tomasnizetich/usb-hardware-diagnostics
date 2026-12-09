@@ -61,7 +61,14 @@ git clone https://github.com/tomasnizetich/usb-hardware-diagnostics.git && cd us
 sudo ./build-usb.sh
 ```
 
-The script lists **only USB drives**, asks you to pick one, and asks for confirmation before erasing it.
+The script lists **only USB drives** (internal disks are never offered) and asks two questions:
+
+```
+USB drives found:
+  [1] /dev/sda  57.7G  Kingston DataTraveler 3.0
+Select drive number: 1
+ALL DATA ON /dev/sda WILL BE ERASED. Type 'yes' to continue: yes
+```
 It downloads Alpine Linux and the test tools once, into `cache/`.
 
 **Fully offline:** download `hwdiag-offline-cache.tar.gz` from the release and extract it inside the repo folder
