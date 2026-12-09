@@ -53,7 +53,7 @@ Each run produces `report.json` (machine-readable, for a database or inventory s
 ### Option B: build the stick from a Linux terminal (uses the full stick size)
 
 ```bash
-git clone <this repo> && cd usb-hardware-diagnostics
+git clone https://github.com/tomasnizetich/usb-hardware-diagnostics.git && cd usb-hardware-diagnostics
 sudo ./build-usb.sh
 ```
 
