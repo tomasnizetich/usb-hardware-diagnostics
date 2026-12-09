@@ -1,0 +1,5 @@
+cache/
+*.img
+*.img.xz
+reports/
+__pycache__/

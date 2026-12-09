@@ -1,0 +1,18 @@
+#!/bin/sh
+# Runs automatically at boot: install bundled tools, run diagnostics, save the report to the HWDATA partition.
+exec </dev/tty1 >/dev/tty1 2>&1
+clear; echo "=== hwdiag: hardware diagnostics ==="
+BOOT=$(awk '$2 ~ /^\/media\// {print $2}' /proc/mounts | while read m; do [ -d "$m/hwdiag" ] && echo $m; done | head -1)
+apk add --allow-untrusted --force-non-repository --no-scripts --no-network --quiet "$BOOT"/hwdiag/apks/*.apk || echo "WARNING: failed to install some tools"
+modprobe -a nvme vfat drivetemp coretemp k10temp 2>/dev/null
+mkdir -p /mnt/data
+mount -t vfat "$(findfs LABEL=HWDATA)" /mnt/data || echo "ERROR: HWDATA partition not found"
+if grep -q '^SERVER_URL=' /mnt/data/hwdiag.conf 2>/dev/null; then
+  for i in $(ls /sys/class/net | grep -v lo); do ip link set $i up; udhcpc -i $i -n -q -t 5 >/dev/null 2>&1 & done; wait
+fi
+MODE=""; grep -q hwquick /proc/cmdline && MODE=--quick
+HWDIAG_OUT=/mnt/data/reports HWDIAG_CONF=/mnt/data/hwdiag.conf python3 "$BOOT/hwdiag/hwdiag.py" $MODE && OK=1
+sync; umount /mnt/data
+echo; [ -n "$OK" ] && echo "Done. Report saved to the HWDATA partition." || echo "ERROR: diagnostics failed (see above)."
+echo "Press Enter to power off | type 'shell' + Enter for a console"
+read a; [ "$a" = shell ] && exit 0; poweroff
